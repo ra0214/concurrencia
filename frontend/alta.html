@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo de Altas - Plataforma Virtual</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-graduation-cap"></i> Plataforma Virtual
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="index.html"><i class="fas fa-home"></i> Inicio</a>
+                <a class="nav-link active" href="alta.html"><i class="fas fa-plus-circle"></i> Altas</a>
+                <a class="nav-link" href="conexion.html"><i class="fas fa-plug"></i> Moodle</a>
+                <a class="nav-link" href="#" onclick="cargarConsultas()"><i class="fas fa-search"></i> Consultas</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="text-center mb-4"><i class="fas fa-user-plus"></i> Módulo de Altas</h2>
+        
+        <!-- Mensaje de bienvenida/instrucciones -->
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-info-circle"></i> 
+            <strong>Instrucciones:</strong> Selecciona una pestaña para dar de alta diferentes elementos del sistema. 
+            Todos los campos marcados con <span class="text-danger">*</span> son obligatorios.
+        </div>
+        
+        <!-- Pestañas -->
+        <ul class="nav nav-tabs" id="altaTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#programa">Programa</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#alumno">Alumno</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#docente">Docente</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#grupo">Grupo</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#asignatura">Asignatura</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#masivo">Alta Masiva</a>
+            </li>
+        </ul>
+
+        <!-- Contenido de pestañas -->
+        <div class="tab-content mt-4">
+            <!-- Programa -->
+            <div class="tab-pane fade show active" id="programa">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5><i class="fas fa-book"></i> Alta de Programa de Estudio</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            <strong>Nota:</strong> Al crear un programa, se crearán automáticamente los cuatrimestres correspondientes.
+                        </div>
+                        <form id="formPrograma">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre del Programa <span class="text-danger">*</span>:</label>
+                                <input type="text" class="form-control" id="programaNombre" required 
+                                       placeholder="Ej: Ingeniería en Sistemas">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Número de Cuatrimestres <span class="text-danger">*</span>:</label>
+                                <input type="number" class="form-control" id="programaCuatrimestres" min="1" max="20" required
+                                       placeholder="Ej: 8" value="8">
+                                <small class="form-text text-muted">Se crearán automáticamente cuatrimestres del 1 al número especificado.</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Programa
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alumno -->
+<div class="tab-pane fade" id="alumno">
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <h5><i class="fas fa-user-graduate"></i> Alta de Alumno</h5>
+        </div>
+        <div class="card-body">
+            <form id="formAlumno">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nombre completo <span class="text-danger">*</span>:</label>
+                        <input type="text" class="form-control" id="alumnoNombre" required
+                               placeholder="Ej: Juan Pérez López">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Matrícula <span class="text-danger">*</span>:</label>
+                        <input type="text" class="form-control" id="alumnoMatricula" required
+                               placeholder="Ej: A123456">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Programa <span class="text-danger">*</span>:</label>
+                        <select class="form-select" id="alumnoPrograma" required onchange="cargarCuatrimestresParaAlumno()">
+                            <option value="">Seleccionar programa...</option>
+                            <!-- Se llena con JavaScript -->
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Cuatrimestre <span class="text-danger">*</span>:</label>
+                        <select class="form-select" id="alumnoCuatrimestre" required disabled>
+                            <option value="">Primero selecciona un programa...</option>
+                            <!-- Se llena dinámicamente -->
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-user-plus"></i> Registrar Alumno
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+            <!-- Docente -->
+<div class="tab-pane fade" id="docente">
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5><i class="fas fa-chalkboard-teacher"></i> Alta de Docente</h5>
+        </div>
+        <div class="card-body">
+            <form id="formDocente">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nombre completo <span class="text-danger">*</span>:</label>
+                        <input type="text" class="form-control" id="docenteNombre" required
+                               placeholder="Ej: Dra. María González">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Número de empleado <span class="text-danger">*</span>:</label>
+                        <input type="text" class="form-control" id="docenteEmpleado" required
+                               placeholder="Ej: D12345">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Correo electrónico <span class="text-danger">*</span>:</label>
+                        <input type="email" class="form-control" id="docenteEmail" required
+                               placeholder="Ej: docente@universidad.edu.mx">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Programa <span class="text-danger">*</span>:</label>
+                        <select class="form-select" id="docentePrograma" required>
+                            <option value="">Seleccionar programa...</option>
+                            <!-- Se llena automáticamente con JavaScript -->
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Especialidad:</label>
+                        <input type="text" class="form-control" id="docenteEspecialidad"
+                               placeholder="Ej: Bases de Datos, Programación, etc.">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-info">
+                    <i class="fas fa-user-plus"></i> Registrar Docente
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+            <!-- Grupo - MODIFICADO -->
+<div class="tab-pane fade" id="grupo">
+    <div class="card">
+        <div class="card-header bg-secondary text-white">
+            <h5><i class="fas fa-users"></i> Alta de Grupo</h5>
+        </div>
+        <div class="card-body">
+            <form id="formGrupo">
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Nombre del Grupo <span class="text-danger">*</span>:</label>
+                        <input type="text" class="form-control" id="grupoNombre" required 
+                               placeholder="Ej: Grupo A, Grupo Vespertino, etc.">
+                    </div>
+                </div>
+
+                <div class="row">
+    <div class="col-md-12 mb-3">
+        <label class="form-label">Programa <span class="text-danger">*</span>:</label>
+        <select class="form-select" id="grupoPrograma" required onchange="filtrarPorPrograma()">
+            <option value="">Seleccionar programa...</option>
+            <!-- Se llenará con JavaScript -->
+        </select>
+        <small class="form-text text-muted">
+            Al seleccionar un programa, solo se mostrarán las asignaturas y docentes de ese programa.
+        </small>
+    </div>
+</div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Asignatura <span class="text-danger">*</span>:</label>
+                        <select class="form-select" id="grupoAsignatura" required>
+                            <option value="">Seleccionar asignatura...</option>
+                            <!-- Se llenará con JavaScript -->
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Docente <span class="text-danger">*</span>:</label>
+                        <select class="form-select" id="grupoDocente" required>
+                            <option value="">Seleccionar docente...</option>
+                            <!-- Se llenará con JavaScript -->
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-secondary">
+                    <i class="fas fa-save"></i> Guardar Grupo
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de ASIGNATURA del HTML - SIMPLIFICADA Y CON DEPENDENCIA -->
+<div class="tab-pane fade" id="asignatura">
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5><i class="fas fa-book-open"></i> Alta de Asignatura</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Información:</strong> Primero selecciona un programa, luego podrás elegir el cuatrimestre correspondiente.
+            </div>
+            
+            <form id="formAsignatura">
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Nombre de la Asignatura <span class="text-danger">*</span>:</label>
+                        <input type="text" class="form-control" id="asignaturaNombre" required
+                               placeholder="Ej: Programación Web, Matemáticas, etc.">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Programa de Estudio <span class="text-danger">*</span>:</label>
+                        <select class="form-select" id="asignaturaPrograma" required onchange="cargarCuatrimestresPorPrograma()">
+                            <option value="">Seleccionar programa...</option>
+                            <!-- Se llena automáticamente con JavaScript -->
+                        </select>
+                        <small class="form-text text-muted">Selecciona primero el programa</small>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Cuatrimestre <span class="text-danger">*</span>:</label>
+                        <select class="form-select" id="asignaturaCuatrimestre" required disabled>
+                            <option value="">Primero selecciona un programa...</option>
+                            <!-- Se llena dinámicamente después de seleccionar programa -->
+                        </select>
+                        <small class="form-text text-muted">Solo se muestran cuatrimestres del programa seleccionado</small>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-dark">
+                    <i class="fas fa-save"></i> Guardar Asignatura
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+            <!-- Alta Masiva -->
+            <div class="tab-pane fade" id="masivo">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5><i class="fas fa-users"></i> Alta Masiva de Alumnos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            Puedes cargar un archivo CSV con los datos de alumnos o ingresarlos manualmente.
+                            El sistema procesará las altas de forma concurrente.
+                        </div>
+                        
+                        <!-- Sección de CSV -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-file-csv"></i> Opción 1: Subir archivo CSV</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Seleccionar archivo:</label>
+                                <input type="file" class="form-control" id="archivoCSV" accept=".csv">
+                                <small class="form-text text-muted">
+                                    Formato esperado: nombre,matricula,cuatrimestre,programa_id
+                                </small>
+                            </div>
+                            <div class="alert alert-light border">
+                                <strong>Ejemplo de formato CSV:</strong><br>
+                                <code>
+                                    Juan Pérez,A123456,1,1<br>
+                                    María López,A123457,2,1<br>
+                                    Carlos Ruiz,A123458,1,2
+                                </code>
+                            </div>
+                        </div>
+                        
+                        <!-- Sección de JSON -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-code"></i> Opción 2: Ingresar datos JSON</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Datos JSON:</label>
+                                <textarea class="form-control" id="alumnosJSON" rows="5" 
+                                          placeholder='[
+  {
+    "nombre": "Juan Pérez",
+    "matricula": "A12345", 
+    "cuatrimestre": 1,
+    "programa_id": 1
+  },
+  {
+    "nombre": "María López",
+    "matricula": "A12346",
+    "cuatrimestre": 2, 
+    "programa_id": 1
+  }
+]'></textarea>
+                                <small class="form-text text-muted">
+                                    Asegúrate de usar programa_id (número) no nombre de programa.
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Controles de concurrencia -->
+                        <div class="mb-4">
+                            <h6><i class="fas fa-tachometer-alt"></i> Configuración de procesamiento</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Número de procesos concurrentes:</label>
+                                    <select class="form-select" id="concurrentesMasivo">
+                                        <option value="5">5 procesos</option>
+                                        <option value="10" selected>10 procesos</option>
+                                        <option value="15">15 procesos</option>
+                                        <option value="20">20 procesos</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Mostrar progreso:</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="mostrarProgreso" checked>
+                                        <label class="form-check-label" for="mostrarProgreso">
+                                            Mostrar barra de progreso
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Botones de acción -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                            <button class="btn btn-warning me-2" onclick="procesarAltasMasivas()">
+                                <i class="fas fa-bolt"></i> Procesar Altas Concurrentes
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="limpiarFormularioMasivo()">
+                                <i class="fas fa-broom"></i> Limpiar
+                            </button>
+                        </div>
+                        
+                        <!-- Barra de progreso (oculta inicialmente) -->
+                        <div id="progresoContainer" class="mt-4" style="display: none;">
+                            <h6>Progreso de procesamiento:</h6>
+                            <div class="progress mb-2">
+                                <div id="barraProgresoMasivo" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%">
+                                    0%
+                                </div>
+                            </div>
+                            <div id="estadoProcesamiento" class="text-muted small"></div>
+                        </div>
+                        
+                        <!-- Resultados -->
+                        <div id="resultadoMasivo" class="mt-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para resultados -->
+    <div class="modal fade" id="resultadoModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Resultado de la Operación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Contenido dinámico -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" onclick="recargarSelectores()">
+                        <i class="fas fa-sync-alt"></i> Actualizar selectores
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para vista previa de CSV -->
+    <div class="modal fade" id="previewModal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Vista previa del archivo CSV</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="previewBody">
+                    <!-- Contenido dinámico -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- ... resto del código HTML ... -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/altas.js"></script>
+    <script>
+        // Función global para procesar altas masivas
+        function procesarAltasMasivas() {
+            if (window.moduloAltas && typeof window.moduloAltas.procesarAltasMasivas === 'function') {
+                window.moduloAltas.procesarAltasMasivas();
+            } else {
+                alert('Módulo de altas no está disponible');
+            }
+        }
+        
+        // Función para limpiar formulario masivo
+        function limpiarFormularioMasivo() {
+            document.getElementById('archivoCSV').value = '';
+            document.getElementById('alumnosJSON').value = '';
+            document.getElementById('resultadoMasivo').innerHTML = '';
+            document.getElementById('progresoContainer').style.display = 'none';
+        }
+        
+        // Función para recargar selectores
+        function recargarSelectores() {
+            if (window.moduloAltas && typeof window.moduloAltas.cargarSelectores === 'function') {
+                window.moduloAltas.cargarSelectores();
+            }
+            // Cerrar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('resultadoModal'));
+            if (modal) modal.hide();
+        }
+        
+        // ----------- AQUÍ VA LA NUEVA FUNCIÓN -----------
+        // Función global para cargar cuatrimestres por programa
+        function cargarCuatrimestresPorPrograma() {
+            if (window.moduloAltas && typeof window.moduloAltas.cargarCuatrimestresPorPrograma === 'function') {
+                window.moduloAltas.cargarCuatrimestresPorPrograma();
+            }
+        }
+        // -------------------------------------------------
+        
+        // Mostrar vista previa del CSV
+        document.getElementById('archivoCSV')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const contenido = event.target.result;
+                const lineas = contenido.split('\n');
+                
+                let previewHTML = '<h6>Primeras 10 líneas del archivo:</h6>';
+                previewHTML += '<div class="table-responsive"><table class="table table-sm">';
+                
+                // Encabezados
+                if (lineas.length > 0) {
+                    const encabezados = lineas[0].split(',');
+                    previewHTML += '<thead><tr>';
+                    encabezados.forEach(enc => {
+                        previewHTML += `<th>${enc.trim()}</th>`;
+                    });
+                    previewHTML += '</tr></thead>';
+                }
+                
+                // Primeras filas
+                previewHTML += '<tbody>';
+                const maxFilas = Math.min(10, lineas.length - 1); // -1 para excluir encabezado
+                for (let i = 1; i <= maxFilas; i++) {
+                    if (lineas[i].trim()) {
+                        const columnas = lineas[i].split(',');
+                        previewHTML += '<tr>';
+                        columnas.forEach(col => {
+                            previewHTML += `<td>${col.trim()}</td>`;
+                        });
+                        previewHTML += '</tr>';
+                    }
+                }
+                previewHTML += '</tbody></table></div>';
+                
+                if (lineas.length > 11) {
+                    previewHTML += `<p class="text-muted">... y ${lineas.length - 11} líneas más</p>`;
+                }
+                
+                document.getElementById('previewBody').innerHTML = previewHTML;
+                
+                // Mostrar modal
+                const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+                previewModal.show();
+            };
+            reader.readAsText(file);
+        });
+
+        // Función global para filtrar asignaturas y docentes por programa
+function filtrarPorPrograma() {
+    if (window.moduloAltas) {
+        // Cargar asignaturas filtradas por programa
+        if (window.moduloAltas.cargarAsignaturasPorPrograma) {
+            window.moduloAltas.cargarAsignaturasPorPrograma();
+        }
+        // Cargar docentes filtrados por programa
+        if (window.moduloAltas.cargarDocentesPorPrograma) {
+            window.moduloAltas.cargarDocentesPorPrograma();
+        }
+    }
+}
+
+        // Función global para cargar cuatrimestres para alumno
+function cargarCuatrimestresParaAlumno() {
+    if (window.moduloAltas && typeof window.moduloAltas.cargarCuatrimestresParaAlumno === 'function') {
+        window.moduloAltas.cargarCuatrimestresParaAlumno();
+    }
+}
+        
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Asegurar que las pestañas funcionen correctamente
+            const tabLinks = document.querySelectorAll('#altaTabs .nav-link');
+            tabLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Remover clase active de todas las pestañas
+                    tabLinks.forEach(l => l.classList.remove('active'));
+                    // Agregar active a la pestaña clickeada
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
